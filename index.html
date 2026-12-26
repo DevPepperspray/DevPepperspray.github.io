@@ -9,6 +9,25 @@
 <meta property="og:title" content="Michael Akinwunmi | Python Full-Stack Developer" />
 <meta property="og:description" content="Online stores, web apps and sales dashboards, deployed live." />
 <meta property="og:type" content="website" />
+<meta property="og:url" content="https://devpepperspray.github.io/" />
+<meta property="og:image" content="https://devpepperspray.github.io/images/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Michael Akinwunmi | Python Full-Stack Developer" />
+<meta name="twitter:description" content="Online stores, web apps and sales dashboards, deployed live." />
+<meta name="twitter:image" content="https://devpepperspray.github.io/images/og-cover.jpg" />
+<meta name="twitter:creator" content="@devpepperspray" />
+<link rel="canonical" href="https://devpepperspray.github.io/" />
+<meta name="htmx-config" content='{"selfRequestsOnly":false}' />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Michael Akinwunmi","alternateName":"Dev Pepperspray","jobTitle":"Python Full-Stack Developer","url":"https://devpepperspray.github.io/",
+"alumniOf":{"@type":"CollegeOrUniversity","name":"University of Ibadan"},
+"sameAs":["https://github.com/DevPepperspray","https://www.linkedin.com/in/michael-akinwunmi-2aa34a247","https://x.com/devpepperspray"]}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2312181f'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Georgia' font-weight='700' text-anchor='middle' fill='%23d9a54a'%3EDP%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet" />
@@ -71,12 +90,15 @@
     width:100%;
     max-height: calc(100vh - 4rem);
     overflow-y:auto;
-    transition: transform .35s cubic-bezier(.16,.8,.24,1), opacity .35s ease;
-    transform: translateY(-8px);
-    opacity:0;
-    pointer-events:none;
   }
-  .mobile-menu.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
+  .mm-t{ transition: transform .35s cubic-bezier(.16,.8,.24,1), opacity .35s ease; }
+  .mm-off{ transform:translateY(-8px); opacity:0; }
+  .mm-on{ transform:none; opacity:1; }
+  [x-cloak]{ display:none !important; }
+  .filter{ background:transparent; border:1px solid var(--line-light); color:var(--ink); padding:.45rem 1.1rem; font-size:.8rem; cursor:pointer; }
+  .filter[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  .mix{ border-top:1px solid var(--line-light); padding-top:1rem; }
+  .mix-box{ position:relative; height:150px; }
 
   .hamburger{
     background:transparent;
@@ -236,7 +258,6 @@
   .font-medium{ font-weight:500; } .font-semibold{ font-weight:600; }
   .text-xs{ font-size:.75rem; } .text-sm{ font-size:.875rem; } .text-base{ font-size:1rem; }
   .text-lg{ font-size:1.125rem; } .text-xl{ font-size:1.25rem; } .text-3xl{ font-size:1.875rem; } .text-4xl{ font-size:2.25rem; }
-  .leading-\[1\.12\]{ line-height:1.12; }
   .opacity-60{ opacity:.6; } .opacity-70{ opacity:.7; } .opacity-75{ opacity:.75; } .opacity-80{ opacity:.8; }
   .opacity-100{ opacity:1; }
   .underline{ text-decoration:underline; } .underline-offset-4{ text-underline-offset:4px; }
@@ -274,7 +295,7 @@
 <body>
 
 <!-- NAV -->
-<header class="fixed top-0 left-0 w-full z-50 on-ink border-b rule-dark" id="navbar">
+<header class="fixed top-0 left-0 w-full z-50 on-ink border-b rule-dark" id="navbar" x-data="{ open:false }" @keydown.escape.window="open=false">
   <div class="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between h-16">
     <a href="#home" class="fancy-logo logo-link" aria-label="Dev Pepperspray, home">Dev Pepperspray</a>
     
@@ -287,11 +308,11 @@
       <a href="#contact" class="nav-link">Contact</a>
     </nav>
     <a href="#contact" class="hidden md:inline-block mono text-sm btn-brass">Hire me</a>
-    <button class="md:hidden hamburger relative z-[60]" id="menuToggle" aria-label="Toggle menu">
+    <button class="md:hidden hamburger relative z-[60]" type="button" :class="{ active: open }" @click="open=!open" :aria-expanded="open.toString()" aria-controls="mobileMenu" aria-label="Toggle menu">
       <span></span><span></span><span></span>
     </button>
   </div>
-  <div class="mobile-menu md:hidden on-ink border-t rule-dark px-5 py-6 flex flex-col gap-5" id="mobileMenu">
+  <div class="mobile-menu md:hidden on-ink border-t rule-dark px-5 py-6 flex flex-col gap-5" id="mobileMenu" x-show="open" x-cloak @click="if($event.target.closest('a')) open=false" x-transition:enter="mm-t" x-transition:enter-start="mm-off" x-transition:enter-end="mm-on" x-transition:leave="mm-t" x-transition:leave-start="mm-on" x-transition:leave-end="mm-off">
     <a href="#home" class="nav-link">Home</a>
     <a href="#services" class="nav-link">Services</a>
     <a href="#work" class="nav-link">Work</a>
@@ -314,12 +335,13 @@
       <div class="flex flex-wrap gap-4 mt-9">
         <a href="#work" class="btn-brass">See past work</a>
         <a href="#contact" class="btn-outline">Email me</a>
-        <a href="https://wa.me/2347054988472" target="_blank" rel="noopener" class="btn-outline">WhatsApp me</a>
+        <a href="https://wa.me/2347054988472" target="_blank" rel="noopener noreferrer" class="btn-outline">WhatsApp me</a>
       </div>
       <div class="flex items-center gap-5 mt-9">
-        <a href="https://github.com/DevPepperspray" target="_blank" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-brands fa-github text-lg"></i></a>
-        <a href="https://www.linkedin.com/in/michael-akinwunmi-2aa34a247" target="_blank" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-brands fa-linkedin text-lg"></i></a>
-        <a href="mailto:michaelakinwunmi76@gmail.com" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-regular fa-envelope text-lg"></i></a>
+        <a href="https://github.com/DevPepperspray" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-brands fa-github text-lg"></i></a>
+        <a href="https://www.linkedin.com/in/michael-akinwunmi-2aa34a247" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-brands fa-linkedin text-lg"></i></a>
+        <a href="https://x.com/devpepperspray" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-brands fa-x-twitter text-lg" aria-hidden="true"></i></a>
+        <a href="mailto:michaelakinwunmi76@gmail.com" aria-label="Email" class="opacity-60 hover:opacity-100 transition" style="color:var(--paper)"><i class="fa-regular fa-envelope text-lg"></i></a>
       </div>
     </div>
 
@@ -344,7 +366,7 @@
       <div class="px-4 first:pl-0"><div class="display text-3xl font-semibold">04</div><p class="mono text-xs mt-1 opacity-70">years experience</p></div>
       <div class="px-4"><div class="display text-3xl font-semibold">12</div><p class="mono text-xs mt-1 opacity-70">projects delivered</p></div>
       <div class="px-4"><div class="display text-3xl font-semibold">08</div><p class="mono text-xs mt-1 opacity-70">certifications</p></div>
-      <div class="px-4"><div class="display text-3xl font-semibold">100%</div><p class="mono text-xs mt-1 opacity-70">client satisfaction</p></div>
+      <div class="px-4"><div class="display text-3xl font-semibold">03</div><p class="mono text-xs mt-1 opacity-70">live platforms</p></div>
     </div>
   </div>
 </section>
@@ -362,14 +384,14 @@
         <div class="spec-code mono">FE</div>
         <div>
           <h3 class="display text-xl font-semibold">Frontend development</h3>
-          <p class="opacity-75 mt-1">Mobile-friendly interfaces, platforms, and landing pages built with React, Tailwind, and plain JavaScript, responsive on every screen.</p>
+          <p class="opacity-75 mt-1">Mobile-friendly interfaces, platforms, and landing pages built with Tailwind, Alpine.js, HTMX and vanilla JavaScript, responsive on every screen.</p>
         </div>
       </div>
       <div class="spec-row">
         <div class="spec-code mono">BE</div>
         <div>
           <h3 class="display text-xl font-semibold">Backend engineering</h3>
-          <p class="opacity-75 mt-1">APIs, authentication, and schema design in Python (Flask), PostgreSQL, and SQL. Built to survive the traffic spike, not just the demo.</p>
+          <p class="opacity-75 mt-1">APIs, authentication, and schema design in Python (Flask), PostgreSQL, and SQL. Designed to stay reliable as traffic grows.</p>
         </div>
       </div>
       <div class="spec-row">
@@ -395,34 +417,41 @@
   <div class="max-w-4xl mx-auto px-5 sm:px-8">
     <p class="mono text-sm" style="color:var(--brass-bright)">$ cat stack.txt</p>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-3 mt-6 mono text-sm" style="color:#c9c3b0" data-reveal>
-      <span>Python</span><span>Flask</span><span>SQL</span>
-      <span>PostgreSQL</span><span>JavaScript</span><span>React</span>
-      <span>Tailwind CSS</span><span>Power BI</span><span>R</span>
-      <span>Machine learning</span><span>Git</span><span>Paystack API</span>
-      <span>FastAPI</span><span>WooCommerce</span><span>Streamlit</span>
+      <span>Python</span><span>Flask</span><span>FastAPI</span><span>SQL</span><span>PostgreSQL</span><span>HTMX</span><span>Alpine.js</span><span>Tailwind CSS</span><span>Vanilla JavaScript</span><span>Chart.js</span><span>Machine Learning</span><span>Power BI</span><span>Git</span><span>Paystack API</span><span>Streamlit</span>
     </div>
   </div>
 </section>
 
 <!-- WEB DEV WORK -->
-<section id="work" class="py-20 md:py-28">
+<section id="work" class="py-20 md:py-28" x-data="{ filter:'all' }">
   <div class="max-w-5xl mx-auto px-5 sm:px-8">
-    <div class="max-w-xl" data-reveal>
-      <h2 class="display text-3xl font-semibold">Selected Web Dev Projects</h2>
-      <p class="mt-3 opacity-80">Three platforms built end to end, from database schema to the screen a customer actually uses.</p>
+    <div class="grid md:grid-cols-2 gap-10 items-center" data-reveal>
+      <div>
+        <h2 class="display text-3xl font-semibold">Selected projects</h2>
+        <p class="mt-3 opacity-80">Three live web platforms and three data projects.</p>
+        <div class="flex flex-wrap gap-2 mt-6" role="group" aria-label="Filter projects">
+      <button type="button" class="filter mono" @click="filter='all'" :aria-pressed="(filter==='all').toString()" aria-pressed="true">All</button>
+      <button type="button" class="filter mono" @click="filter='web'" :aria-pressed="(filter==='web').toString()" aria-pressed="false">Web</button>
+      <button type="button" class="filter mono" @click="filter='data'" :aria-pressed="(filter==='data').toString()" aria-pressed="false">Data</button>
+        </div>
+      </div>
+      <figure class="mix">
+        <figcaption class="mono text-xs opacity-70">The six projects here, by type</figcaption>
+        <div class="mix-box mt-3"><canvas id="mixChart" role="img" aria-label="E-commerce 2, machine learning 2, real estate 1, business intelligence 1">E-commerce 2, machine learning 2, real estate 1, business intelligence 1</canvas></div>
+      </figure>
     </div>
 
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
-      
+
       <!-- Project 1: ThreadPLUG -->
-      <div class="case-file" data-reveal>
+      <div class="case-file" x-show="filter==='all' || filter==='web'" data-reveal>
         <div class="ref mono">
           <span class="opacity-60">WordPress</span>
           <span class="opacity-60">E-commerce</span>
         </div>
         <div class="thumb">
           <!-- REPLACE THIS SRC WITH YOUR THREADPLUG IMAGE -->
-          <img loading="lazy" decoding="async" src="https://github.com/DevPepperspray/DevPepperspray.github.io/blob/main/threadd.jpg?raw=true" alt="ThreadPLUG" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=ThreadPLUG'" />
+          <img loading="lazy" decoding="async" src="/images/threadplug.webp" data-fallback="https://github.com/DevPepperspray/DevPepperspray.github.io/blob/main/threadd.jpg?raw=true" alt="ThreadPLUG" width="600" height="400" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=ThreadPLUG';}" />
         </div>
         <div class="p-6">
           <h3 class="display text-xl font-semibold">ThreadPLUG</h3>
@@ -431,19 +460,19 @@
             <span class="chip">WooCommerce</span><span class="chip">Tailwind</span><span class="chip">PHP</span>
           </div>
           <div class="flex items-center gap-5 mt-5 text-sm">
-            <a href="https://threadplug.net" target="_blank" class="underline underline-offset-4 hover:opacity-70">Visit site</a>
+            <a href="https://threadplug.net" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70">Visit site</a>
           </div>
         </div>
       </div>
 
       <!-- Project 2: OyoProperties -->
-      <div class="case-file" data-reveal style="transition-delay:80ms">
+      <div class="case-file" x-show="filter==='all' || filter==='web'" data-reveal style="transition-delay:80ms">
         <div class="ref mono">
           <span class="opacity-60">Real estate</span>
           <span class="opacity-60">Flask</span>
         </div>
         <div class="thumb">
-          <img loading="lazy" decoding="async" src="https://github.com/DevPepperspray/DevPepperspray.github.io/blob/main/images/Screenshot%202026-09-05%20003258.jpg?raw=true" alt="OyoProperties" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=OyoProperties'" />
+          <img loading="lazy" decoding="async" src="/images/oyoproperties.webp" data-fallback="https://github.com/DevPepperspray/DevPepperspray.github.io/blob/main/images/Screenshot%202026-09-05%20003258.jpg?raw=true" alt="OyoProperties" width="600" height="400" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=OyoProperties';}" />
         </div>
         <div class="p-6">
           <h3 class="display text-xl font-semibold">OyoProperties</h3>
@@ -452,19 +481,19 @@
             <span class="chip">Auth</span><span class="chip">CRUD</span><span class="chip">Email</span><span class="chip">Dashboards</span>
           </div>
           <div class="flex items-center gap-5 mt-5 text-sm">
-            <a href="https://oyoproperties.ng" target="_blank" class="underline underline-offset-4 hover:opacity-70">Visit site</a>
+            <a href="https://oyoproperties.ng" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70">Visit site</a>
           </div>
         </div>
       </div>
 
       <!-- Project 3: 4P Studio -->
-      <div class="case-file" data-reveal style="transition-delay:160ms">
+      <div class="case-file" x-show="filter==='all' || filter==='web'" data-reveal style="transition-delay:160ms">
         <div class="ref mono">
           <span class="opacity-60">E-commerce</span>
           <span class="opacity-60">Flask</span>
         </div>
         <div class="thumb">
-          <img loading="lazy" decoding="async" src="https://github.com/DevPepperspray/DevPepperspray.github.io/blob/main/images/Screenshot%202026-09-01%20233532.jpg?raw=true" alt="4P Studio" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=4P+Studio'" />
+          <img loading="lazy" decoding="async" src="/images/4p-studio.webp" data-fallback="https://github.com/DevPepperspray/DevPepperspray.github.io/blob/main/images/Screenshot%202026-09-01%20233532.jpg?raw=true" alt="4P Studio" width="600" height="400" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=4P+Studio';}" />
         </div>
         <div class="p-6">
           <h3 class="display text-xl font-semibold">4P Studio</h3>
@@ -473,34 +502,19 @@
             <span class="chip">Payments</span><span class="chip">Variants</span><span class="chip">Loyalty</span><span class="chip">Admin</span>
           </div>
           <div class="flex items-center gap-5 mt-5 text-sm">
-            <a href="https://4pstudios.pythonanywhere.com" target="_blank" class="underline underline-offset-4 hover:opacity-70">Visit site</a>
+            <a href="https://4pstudios.pythonanywhere.com" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70">Visit site</a>
           </div>
         </div>
       </div>
 
-    </div>
-
-    
-  </div>
-</section>
-
-<!-- DATA PROJECTS -->
-<section id="data" class="py-20 md:py-28">
-  <div class="max-w-5xl mx-auto px-5 sm:px-8">
-    <div class="max-w-xl" data-reveal>
-      <h2 class="display text-3xl font-semibold">Selected Data Projects</h2>
-      <p class="mt-3 opacity-80">Predictive modeling, dashboards, and end‑to‑end ML systems.</p>
-    </div>
-
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
       <!-- Card 5: Customer Segmentation -->
-      <div class="case-file" data-reveal>
+      <div class="case-file" x-show="filter==='all' || filter==='data'" data-reveal>
         <div class="ref mono">
           <span class="opacity-60">K-Means</span>
           <span class="opacity-60">Clustering</span>
         </div>
         <div class="thumb">
-          <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/DevPepperspray/DevPepperspray.github.io/main/Clustering.png" alt="Customer Segmentation" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=Clustering'" />
+          <img loading="lazy" decoding="async" src="/images/customer-segmentation.webp" data-fallback="https://raw.githubusercontent.com/DevPepperspray/DevPepperspray.github.io/main/Clustering.png" alt="Customer Segmentation" width="600" height="400" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=Clustering';}" />
         </div>
         <div class="p-6">
           <h3 class="display text-xl font-semibold">Customer Segmentation</h3>
@@ -510,19 +524,19 @@
             <span class="chip">Clustering</span>
           </div>
           <div class="flex items-center gap-5 mt-5 text-sm">
-            <a href="https://github.com/DevPepperspray/Customer-Segmentation-and-Clustering" target="_blank" class="underline underline-offset-4 hover:opacity-70">View on GitHub</a>
+            <a href="https://github.com/DevPepperspray/Customer-Segmentation-and-Clustering" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70">View on GitHub</a>
           </div>
         </div>
       </div>
 
       <!-- Card 6: Health Provider Financial Analysis -->
-      <div class="case-file" data-reveal style="transition-delay:80ms">
+      <div class="case-file" x-show="filter==='all' || filter==='data'" data-reveal style="transition-delay:80ms">
         <div class="ref mono">
           <span class="opacity-60">Power BI</span>
           <span class="opacity-60">Financial</span>
         </div>
         <div class="thumb">
-          <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/DevPepperspray/DevPepperspray.github.io/main/Health%20Provider%20Dashboard.jpg" alt="Health Provider Financial Analysis" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=Provider'" />
+          <img loading="lazy" decoding="async" src="/images/health-provider.webp" data-fallback="https://raw.githubusercontent.com/DevPepperspray/DevPepperspray.github.io/main/Health%20Provider%20Dashboard.jpg" alt="Health Provider Financial Analysis" width="600" height="400" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=Provider';}" />
         </div>
         <div class="p-6">
           <h3 class="display text-xl font-semibold">Health Provider Financial Analysis</h3>
@@ -532,19 +546,19 @@
             <span class="chip">Financial</span>
           </div>
           <div class="flex items-center gap-5 mt-5 text-sm">
-            <a href="https://github.com/DevPepperspray/Health-Providers-Analysis" target="_blank" class="underline underline-offset-4 hover:opacity-70">View on GitHub</a>
+            <a href="https://github.com/DevPepperspray/Health-Providers-Analysis" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70">View on GitHub</a>
           </div>
         </div>
       </div>
 
       <!-- Card 7: Churn Prediction -->
-      <div class="case-file" data-reveal style="transition-delay:160ms">
+      <div class="case-file" x-show="filter==='all' || filter==='data'" data-reveal style="transition-delay:160ms">
         <div class="ref mono">
           <span class="opacity-60">ML</span>
           <span class="opacity-60">Streamlit</span>
         </div>
         <div class="thumb">
-          <img loading="lazy" decoding="async" src="https://github.com/DevPepperspray/Churn-Prediction/blob/main/Churn%20Porject%201/bone.jpg?raw=true" alt="Churn Prediction" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=Churn'" />
+          <img loading="lazy" decoding="async" src="/images/churn-prediction.webp" data-fallback="https://github.com/DevPepperspray/Churn-Prediction/blob/main/Churn%20Porject%201/bone.jpg?raw=true" alt="Churn Prediction" width="600" height="400" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.onerror=null;this.src='https://placehold.co/600x400/1c242e/d9a54a?text=Churn';}" />
         </div>
         <div class="p-6">
           <h3 class="display text-xl font-semibold">Churn Prediction</h3>
@@ -554,14 +568,14 @@
             <span class="chip">Streamlit</span>
           </div>
           <div class="flex items-center gap-5 mt-5 text-sm">
-            <a href="https://github.com/DevPepperspray/Churn-Prediction" target="_blank" class="underline underline-offset-4 hover:opacity-70">View on GitHub</a>
+            <a href="https://github.com/DevPepperspray/Churn-Prediction" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70">View on GitHub</a>
           </div>
         </div>
       </div>
     </div>
 
     <div class="mt-10" data-reveal>
-      <a href="https://github.com/DevPepperspray" target="_blank" class="text-sm underline underline-offset-4 hover:opacity-70">View all data projects on GitHub</a>
+      <a href="https://github.com/DevPepperspray" target="_blank" rel="noopener noreferrer" class="text-sm underline underline-offset-4 hover:opacity-70">View all data projects on GitHub</a>
     </div>
   </div>
 </section>
@@ -597,8 +611,8 @@
           <div class="border-t pt-4 rule-dark">
             <p class="mono text-xs opacity-60">Current role</p>
             <p class="font-medium mt-1" style="color:var(--paper)">Full Stack Developer</p>
-            <p class="text-sm opacity-70">4P Studio - 2026</p>
-            <p class="text-sm mt-2" style="color:#c9c3b0">Current Full Stack at 4P Studio, a modern E-commerce website</p>
+            <p class="text-sm opacity-70">4P Studio · 2026–present</p>
+            <p class="text-sm mt-2" style="color:#c9c3b0">Building a fashion e-commerce store: payments, orders and the admin side.</p>
           </div>
           <div class="border-t pt-4 rule-dark">
             <p class="mono text-xs opacity-60">Current role</p>
@@ -608,9 +622,8 @@
           </div>
           <div class="border-t pt-4 rule-dark">
             <p class="mono text-xs opacity-60">Education</p>
-            <p class="font-medium mt-1" style="color:var(--paper)">B.Sc. Estate Management</p>
-            <p class="text-sm opacity-70">University of Ibadan · 2026</p>
-            <p class="text-sm mt-2" style="color:#c9c3b0">Alongside 7+ verified certifications in data science, CompTIA A+, and IBM data analytics.</p>
+            <p class="font-medium mt-1" style="color:var(--paper)">B.Sc. Estate Management — University of Ibadan (Graduated 2026)</p>
+            <p class="text-sm mt-2" style="color:#c9c3b0">Completed the degree in 2026, with verified certifications in data science, CompTIA A+ and IBM data analytics earned alongside it.</p>
           </div>
         </div>
       </div>
@@ -639,7 +652,7 @@
           </li>
           <li class="flex justify-between border-t rule-light py-3">
             <span class="mono opacity-60">WhatsApp</span>
-            <a href="https://wa.me/2347054988472" target="_blank" rel="noopener" class="hover:opacity-70">Chat with me</a>
+            <a href="https://wa.me/2347054988472" target="_blank" rel="noopener noreferrer" class="hover:opacity-70">Chat with me</a>
           </li>
           <li class="flex justify-between border-t rule-light py-3">
             <span class="mono opacity-60">Location</span>
@@ -647,25 +660,34 @@
           </li>
           <li class="flex justify-between border-t rule-light py-3">
             <span class="mono opacity-60">LinkedIn</span>
-            <a href="https://www.linkedin.com/in/michael-akinwunmi-2aa34a247" target="_blank" class="hover:opacity-70">michael-akinwunmi</a>
+            <a href="https://www.linkedin.com/in/michael-akinwunmi-2aa34a247" target="_blank" rel="noopener noreferrer" class="hover:opacity-70">michael-akinwunmi</a>
+          </li>
+          <li class="flex justify-between border-t rule-light py-3">
+            <span class="mono opacity-60">X / Twitter</span>
+            <a href="https://x.com/devpepperspray" target="_blank" rel="noopener noreferrer" class="hover:opacity-70">@devpepperspray</a>
           </li>
           <li class="flex justify-between border-t border-b rule-light py-3">
             <span class="mono opacity-60">GitHub</span>
-            <a href="https://github.com/DevPepperspray" target="_blank" class="hover:opacity-70">DevPepperspray</a>
+            <a href="https://github.com/DevPepperspray" target="_blank" rel="noopener noreferrer" class="hover:opacity-70">DevPepperspray</a>
           </li>
         </ul>
       </div>
 
-      <form id="contactForm" method="post" action="#" data-reveal style="transition-delay:80ms">
+      <!-- Replace YOUR_FORM_ID (both places) with your Formspree form ID -->
+      <form id="contactForm" method="post" action="https://formspree.io/f/YOUR_FORM_ID" hx-post="https://formspree.io/f/YOUR_FORM_ID" hx-swap="none" hx-disabled-elt="find button" data-reveal style="transition-delay:80ms">
         <div class="space-y-4">
-          <input type="text" name="name" placeholder="Your name" class="field" required />
-          <input type="email" name="email" placeholder="Your email" class="field" required />
-          <input type="text" name="subject" placeholder="Subject" class="field" />
-          <textarea name="message" rows="4" placeholder="Tell me about the project" class="field" style="resize:vertical;"></textarea>
+          <input type="text" name="name" placeholder="Your name" aria-label="Your name" class="field" required />
+          <input type="email" name="email" placeholder="Your email" aria-label="Your email" class="field" required />
+          <input type="text" name="subject" placeholder="Subject" aria-label="Subject" class="field" />
+          <textarea name="message" rows="4" placeholder="Tell me about the project" aria-label="Tell me about the project" class="field" style="resize:vertical;"></textarea>
           <button type="submit" class="btn-brass w-full">Send message</button>
-          <p class="text-xs form-note">Opens your email app with the message ready to send. In a hurry? Use WhatsApp.</p>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+          <div id="formResult" role="status" aria-live="polite" class="text-sm"></div>
+          <p class="text-xs form-note">Prefer to write directly? <a class="underline" href="mailto:michaelakinwunmi76@gmail.com">Email me</a> or <a class="underline" href="https://wa.me/2347054988472" target="_blank" rel="noopener noreferrer">use WhatsApp</a>.</p>
         </div>
       </form>
+      <template id="sentPartial"><p class="mix"><strong>Message sent.</strong> Thank you, I’ll reply within a day or two.</p></template>
+      <template id="failPartial"><p class="mix"><strong>Your message wasn’t sent.</strong> Please <a class="underline" href="mailto:michaelakinwunmi76@gmail.com">email me</a> or <a class="underline" href="https://wa.me/2347054988472" target="_blank" rel="noopener noreferrer">message me on WhatsApp</a>.</p></template>
     </div>
   </div>
 </section>
@@ -680,33 +702,41 @@
 <script>
 (function(){
   "use strict";
-  const toggle = document.getElementById('menuToggle');
-  const mobile = document.getElementById('mobileMenu');
-  toggle.addEventListener('click', function(){
-    this.classList.toggle('active');
-    mobile.classList.toggle('open');
-  });
-  mobile.querySelectorAll('a').forEach(link=>{
-    link.addEventListener('click', ()=>{ toggle.classList.remove('active'); mobile.classList.remove('open'); });
-  });
-
   const io = new IntersectionObserver((entries)=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in-view'); io.unobserve(e.target); } });
   }, { threshold:.1, rootMargin:'0px 0px -40px 0px' });
   document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el));
 
   const form = document.getElementById('contactForm');
-  form.querySelectorAll('input,textarea').forEach(el=>el.setAttribute('aria-label', el.placeholder));
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    const v = n => this.querySelector('[name="'+n+'"]').value.trim();
-    const subject = v('subject') || ('Project enquiry from ' + v('name'));
-    const body = 'Name: ' + v('name') + '\nEmail: ' + v('email') + '\n\n' + v('message');
-    window.location.href = 'mailto:michaelakinwunmi76@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const result = document.getElementById('formResult');
+  const show = id => result.replaceChildren(document.getElementById(id).content.cloneNode(true));
+  // plain headers keep the cross-site request to Formspree simple
+  form.addEventListener('htmx:configRequest', e => { e.detail.headers = { Accept:'application/json' }; });
+  form.addEventListener('htmx:beforeRequest', e => {
+    result.replaceChildren();
+    if(form.getAttribute('hx-post').includes('YOUR_FORM_ID')){ e.preventDefault(); show('failPartial'); }
+  });
+  form.addEventListener('htmx:afterRequest', e => {
+    if(e.detail.successful){ form.reset(); show('sentPartial'); } else show('failPartial');
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if(!window.Chart) { document.querySelector('.mix').hidden = true; return; }
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+    Chart.defaults.color = '#12181f';
+    new Chart(document.getElementById('mixChart'), {
+      type:'bar',
+      data:{ labels:['E-commerce','Machine learning','Real estate','BI dashboard'],
+        datasets:[{ label:'Projects', data:[2,2,1,1], backgroundColor:['#b9862f','#12181f','#b9862f','#12181f'], barThickness:14 }] },
+      options:{ indexAxis:'y', maintainAspectRatio:false, animation: still ? false : undefined,
+        plugins:{ legend:{ display:false } },
+        scales:{ x:{ beginAtZero:true, ticks:{ stepSize:1 }, grid:{ color:'rgba(18,24,31,.12)' } }, y:{ grid:{ display:false } } } }
+    });
   });
 
   const navLinks = [...document.querySelectorAll('#navbar nav .nav-link')];
-  const spyMap = { home:'#home', services:'#services', work:'#work', data:'#work', about:'#about', contact:'#contact' };
+  const spyMap = { home:'#home', services:'#services', work:'#work', about:'#about', contact:'#contact' };
   const spy = new IntersectionObserver(es=>{
     es.forEach(e=>{
       if(e.isIntersecting){
